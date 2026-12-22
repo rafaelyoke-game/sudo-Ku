@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_GW_PATH/package/gw-ctxsw-test/Config.in"
