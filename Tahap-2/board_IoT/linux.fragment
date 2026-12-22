@@ -1,9 +1,0 @@
-# Fitur yang tidak dibutuhkan gateway IoT di QEMU
-# CONFIG_SOUND is not set
-# CONFIG_DRM is not set
-# CONFIG_WLAN is not set
-# CONFIG_WIRELESS is not set
-# CONFIG_USB_SUPPORT is not set
-# CONFIG_INPUT_MOUSE is not set
-# CONFIG_SUSPEND is not set
-# CONFIG_HIBERNATION is not set
