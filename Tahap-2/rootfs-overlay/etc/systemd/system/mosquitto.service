@@ -1,0 +1,9 @@
+[Unit]
+Description=Broker MQTT gateway
+
+[Service]
+ExecStart=/usr/sbin/mosquitto -c /etc/gw/mosquitto.conf
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
