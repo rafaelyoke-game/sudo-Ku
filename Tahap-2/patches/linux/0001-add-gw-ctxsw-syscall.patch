@@ -1,0 +1,49 @@
+--- a/arch/x86/entry/syscalls/syscall_64.tbl	2026-12-22 15:32:57.099103727 +0800
++++ b/arch/x86/entry/syscalls/syscall_64.tbl	2026-12-22 15:32:57.129099522 +0800
+@@ -431,3 +431,4 @@
+ 547	x32	pwritev2		compat_sys_pwritev64v2
+ # This is the end of the legacy x32 range.  Numbers 548 and above are
+ # not special and are not to be used for x32-specific syscalls.
++463	common	gw_ctxsw		sys_gw_ctxsw
+--- a/kernel/sys.c	2026-12-22 15:32:57.118101064 +0800
++++ b/kernel/sys.c	2026-12-22 15:32:57.134098822 +0800
+@@ -2949,3 +2949,39 @@
+ 	return 0;
+ }
+ #endif /* CONFIG_COMPAT */
++
++/* Kelompok 3: jumlah context switch semua thread sebuah proses */
++struct gw_ctxsw {
++	__u64 voluntary;
++	__u64 involuntary;
++	__u32 threads;
++	char token[64];
++};
++
++SYSCALL_DEFINE2(gw_ctxsw, pid_t, pid, struct gw_ctxsw __user *, uinfo)
++{
++	struct gw_ctxsw info;
++	struct task_struct *p, *t;
++
++	if (pid < 0)
++		return -EINVAL;
++	memset(&info, 0, sizeof(info));
++
++	rcu_read_lock();
++	p = pid ? find_task_by_vpid(pid) : current;
++	if (!p) {
++		rcu_read_unlock();
++		return -ESRCH;
++	}
++	for_each_thread(p, t) {
++		info.voluntary += READ_ONCE(t->nvcsw);
++		info.involuntary += READ_ONCE(t->nivcsw);
++		info.threads++;
++	}
++	rcu_read_unlock();
++
++	strscpy(info.token, "TOKEN-BELUM-DIISI", sizeof(info.token));
++	if (copy_to_user(uinfo, &info, sizeof(info)))
++		return -EFAULT;
++	return 0;
++}
