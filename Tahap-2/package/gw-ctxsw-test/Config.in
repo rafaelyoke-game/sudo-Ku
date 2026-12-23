@@ -1,0 +1,4 @@
+config BR2_PACKAGE_GW_CTXSW_TEST
+	bool "gw-ctxsw-test"
+	help
+	  Program uji system call gw_ctxsw (kelompok 3).
